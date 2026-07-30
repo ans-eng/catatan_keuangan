@@ -1,0 +1,18 @@
+[project]
+name = "catatan belanjaan"
+version = "1.0.0"
+dependencies = ["flet==0.86.3"]
+
+[tool.flet]
+org = "com.galis"
+product = "catatan belanjaan"
+
+[tool.flet.app]
+path = "."
+
+[tool.flet.android.permission]
+"android.permission.INTERNET" = true
+"android.permission.ACCESS_NETWORK_STATE" = true
+"android.permission.ACCESS_WIFI_STATE" = true
+"android.permission.READ_EXTERNAL_STORAGE" = true
+"android.permission.WRITE_EXTERNAL_STORAGE" = true
