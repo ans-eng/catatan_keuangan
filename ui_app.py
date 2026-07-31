@@ -9,7 +9,7 @@ class Home:
         self.header = ft.Container()
         self.headerRow = ft.Row()
         self.title = ft.Text()
-        self.menuBtn = ft.IconButton()
+        self.menuBar = ft.MenuBar()
 
         self.body = ft.Container()
         self.bodyColumn = ft.Column()
@@ -39,9 +39,52 @@ class Home:
         self.title.value = "Catatan\nBelanjaan"
         self.title.size = 20
         self.title.weight = "bold"
-        self.menuBtn.icon = ft.Icons.MENU
-        self.menuBtn.icon_size = 30
-        self.menuBtn.mouse_cursor = ft.MouseCursor.CLICK
+
+        self.menuBar.style = ft.MenuStyle(
+            padding=0,
+            bgcolor=ft.Colors.TRANSPARENT,
+            shadow_color=ft.Colors.TRANSPARENT,
+        )
+        self.menuBar.controls = [
+            ft.SubmenuButton(
+                content=ft.Icon(ft.Icons.MENU, size=30),
+                style=ft.ButtonStyle(
+                    mouse_cursor={
+                        ft.ControlState.HOVERED:ft.MouseCursor.CLICK,
+                    },
+                ),
+                controls=[
+                    ft.MenuItemButton(
+                        content=ft.Text("Income"),
+                        leading=ft.Icon(ft.Icons.ARROW_DOWNWARD, color="#009c0d"),
+                        width=150,
+                        margin=5,
+                        style=ft.ButtonStyle(
+                            bgcolor={
+                                ft.ControlState.HOVERED: (ft.Colors.GREY_800),
+                            },
+                            mouse_cursor={
+                                ft.ControlState.HOVERED:ft.MouseCursor.CLICK,
+                            }
+                        ),
+                    ),
+                    ft.MenuItemButton(
+                        content=ft.Text("Income"),
+                        leading=ft.Icon(ft.Icons.ARROW_UPWARD, color=ft.Colors.RED),
+                        width=150,
+                        margin=5,
+                        style=ft.ButtonStyle(
+                            bgcolor={
+                                ft.ControlState.HOVERED: (ft.Colors.GREY_800),
+                            },
+                            mouse_cursor={
+                                ft.ControlState.HOVERED:ft.MouseCursor.CLICK,
+                            }
+                        ),
+                    ),
+                ]
+            )
+        ]
 
         self.body.bgcolor = "#ffffff"
         self.body.expand = True
@@ -52,7 +95,7 @@ class Home:
         self.balanceCard.padding = 12
 
         self.headerRow.alignment = ft.MainAxisAlignment.SPACE_BETWEEN
-        self.headerRow.controls = [self.title, self.menuBtn]
+        self.headerRow.controls = [self.title, self.menuBar]
         self.header.content = self.headerRow
 
         self.balanceText.value = "Saldo:"
@@ -208,7 +251,7 @@ class Incomes:
         self.bodyContain = ft.Container()
         self.listIncome = ft.Column()
 
-        self.headerBar.title = "Incomes"
+        self.headerBar.title = ft.Text("Incomes", size=20, weight="bold")
         self.headerBar.bgcolor = "#252525"
         self.bodyContain.expand = True
         self.bodyContain.bgcolor = "#ffffff"
@@ -228,7 +271,7 @@ class Outcomes:
         self.bodyContain = ft.Container()
         self.listOutcome = ft.Column()
 
-        self.headerBar.title = "Incomes"
+        self.headerBar.title = ft.Text("Outcomes", size=20, weight="bold")
         self.headerBar.bgcolor = "#252525"
         self.bodyContain.expand = True
         self.bodyContain.bgcolor = "#ffffff"

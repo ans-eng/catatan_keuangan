@@ -413,8 +413,8 @@ class Functions:
             self.ui_income.listIncome.controls.append(
                 ft.Container(
                     content=ft.Row(
-                        controls=[ft.Text("Income", overflow=ft.TextOverflow.ELLIPSIS, expand=True,color="#000000", weight="bold"), ft.Text(f"+Rp.{income:,},00", color="#009c0d", weight="bold")],
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        controls=[ft.Text(f"+Rp.{income:,},00", color="#009c0d", weight="bold")],
+                        alignment=ft.MainAxisAlignment.END,
                         margin=13
                     )
                 )
@@ -436,8 +436,8 @@ class Functions:
             self.ui_outcome.listOutcome.controls.append(
                 ft.Container(
                     content=ft.Row(
-                        controls=[ft.Text("Outcome", overflow=ft.TextOverflow.ELLIPSIS, expand=True,color="#000000", weight="bold"), ft.Text(f"-Rp.{outcome:,},00", color="#ff0000", weight="bold")],
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        controls=[ft.Text(f"-Rp.{outcome:,},00", color="#ff0000", weight="bold")],
+                        alignment=ft.MainAxisAlignment.END,
                         margin=13
                     )
                 )

@@ -31,6 +31,8 @@ def main(page: ft.Page):
     ui_home.deleteItem.content.controls[0].on_click = lambda e: functions.delete_item(e, 1)
     ui_home.deleteItem.content.controls[1].on_click = lambda e: functions.delete_item(e, 0)
 
+    ui_home.menuBar.controls[0].controls[0].on_click = functions.open_income_list
+    ui_home.menuBar.controls[0].controls[1].on_click = functions.open_outcome_list
     ui_home.incomeBtn.on_click = functions.open_income_list
     ui_home.outcomeBtn.on_click = functions.open_outcome_list
 
