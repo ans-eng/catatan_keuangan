@@ -139,8 +139,8 @@ class Functions:
                             ft.Text(f"Rp{item['price']:,},00", color="#000000", weight="bold"),
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                        margin=13
                     ),
+                    padding=12,
                     offset=ft.Offset(0, 0),
                     animate_offset=ft.Animation(300, ft.AnimationCurve.EASE_OUT),
                     expand=True
@@ -172,19 +172,22 @@ class Functions:
                 outcome += item["price"]
 
                 self.listItemsColumn.controls.append(
-                    ft.GestureDetector(
-                        content=ft.Stack(
-                            controls=[
-                                node,
-                                btnDelete,
-                                btnEdit
-                            ],
-                            expand=True
-                        ),
-                        data=f"{dat['date']}_{c}",
-                        on_horizontal_drag_update=self.geser_jari,
-                        on_horizontal_drag_end=self.lepas_jari
-                    ),
+                    ft.Container(
+                        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+                        content=ft.GestureDetector(
+                            content=ft.Stack(
+                                controls=[
+                                    node,
+                                    btnDelete,
+                                    btnEdit
+                                ],
+                                expand=True
+                            ),
+                            data=f"{dat['date']}_{c}",
+                            on_horizontal_drag_update=self.geser_jari,
+                            on_horizontal_drag_end=self.lepas_jari
+                        )
+                    )
                 )
                 self.listItemsColumn.controls.append(
                     ft.Divider(height=1, color="#000000"),
