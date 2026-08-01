@@ -36,7 +36,7 @@ class Home:
 
         self.header.bgcolor = "#252525"
         self.header.padding = 12
-        self.title.value = "Catatan\nBelanjaan"
+        self.title.value = "Catatan\nKeuangan"
         self.title.size = 20
         self.title.weight = "bold"
 
@@ -69,7 +69,7 @@ class Home:
                         ),
                     ),
                     ft.MenuItemButton(
-                        content=ft.Text("Income"),
+                        content=ft.Text("Outcome"),
                         leading=ft.Icon(ft.Icons.ARROW_UPWARD, color=ft.Colors.RED),
                         width=150,
                         margin=5,
@@ -140,7 +140,7 @@ class Home:
         self.itemDisplay.title = ft.Row(
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             controls=[
-                ft.Text("Add Items", weight="bold", size=20),
+                ft.Text("Add Item", weight="bold", size=20),
                 ft.IconButton(icon=ft.Icons.CLOSE)
             ]
         )

@@ -58,13 +58,14 @@ class Functions:
     def add_items(self, e):
         with open(f"{self.baseDir}/data/balance.json", "rb") as f:
             balance = json.loads(f.read())
-            if balance["data"]["balance"] == 0:
+            if balance["data"]["balance"] <= 0:
                 self.ui.itemDisplay.open = False
                 self.ui.incomeDisplay.open = True
                 self.ui.page.show_dialog(self.ui.incomeDisplay)
             else:
                 self.attrs.itemStatus = "add"
                 self.ui.itemDisplay.open = True
+                self.ui.itemDisplay.title.controls[0].value = "Add Item"
                 self.ui.page.show_dialog(self.ui.itemDisplay)
         self.ui.addBtn.rotate = 0
         self.ui.addItems.bottom = 12
@@ -216,11 +217,11 @@ class Functions:
         count = int(self.ui.itemDisplay.content.controls[1].value)
         price = count * int(self.ui.itemDisplay.content.controls[2].value)
 
-        if balance["data"]["balance"] < price:
-            self.ui.insufficientBalance.open = True
-            self.ui.page.show_dialog(self.ui.insufficientBalance)
-        else:
-            if self.attrs.itemStatus.lower() == "add":
+        if self.attrs.itemStatus.lower() == "add":
+            if balance["data"]["balance"] < price:
+                self.ui.insufficientBalance.open = True
+                self.ui.page.show_dialog(self.ui.insufficientBalance)
+            else:
                 for i, dat in enumerate(data["data"]):
                     if dat["date"] == f"{datetime.now().strftime("%d/%m/%Y")}":
                         dat["items"].append({
@@ -250,7 +251,11 @@ class Functions:
                         "outcome":[price]
                     })
                 balance["data"]["balance"] -= price
-            elif self.attrs.itemStatus.lower() == "edit":
+        elif self.attrs.itemStatus.lower() == "edit":
+            if balance["data"]["balance"] + (self.attrs.lastPrice - price) < 0:
+                self.ui.insufficientBalance.open = True
+                self.ui.page.show_dialog(self.ui.insufficientBalance)
+            else:
                 for i, dat in enumerate(data["data"]):
                     if self.attrs.itemEditDate == dat["date"]:
                         dat["items"][self.attrs.itemEditIndex]["itemName"] = itemName
@@ -370,6 +375,7 @@ class Functions:
                 self.attrs.lastPrice = dat["items"][self.attrs.itemEditIndex]["price"]
                 break
         self.ui.itemDisplay.open = True
+        self.ui.itemDisplay.title.controls[0].value = "Edit Item"
         self.ui.page.show_dialog(self.ui.itemDisplay)
         self.ui.page.update()
 
@@ -429,7 +435,7 @@ class Functions:
                 v3.opacity = 0
                 v3.disabled = True
                 continue
-            offset_x = (self.nodes[c].offset.x or 0) + e.local_delta.x * 0.004
+            offset_x = (self.nodes[c].offset.x or 0) + e.local_delta.x * 0.005
             self.nodes[c].offset = ft.Offset(offset_x, 0)
             self.btnEdits[c].opacity = 1
             self.btnEdits[c].disabled = False
