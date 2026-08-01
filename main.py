@@ -18,6 +18,7 @@ def main(page: ft.Page):
     ui_home.addItems.on_click = functions.add_items
     ui_home.itemDisplay.title.controls[1].on_click = functions.close_display
     ui_home.itemDisplay.content.controls[0].on_change = functions.enable_confirm_btn
+    ui_home.itemDisplay.content.controls[1].on_change = functions.enable_confirm_btn
     ui_home.itemDisplay.content.controls[2].on_change = functions.enable_confirm_btn
     ui_home.itemDisplay.actions.controls[0].on_click = functions.close_display
     ui_home.itemDisplay.actions.controls[1].on_click = functions.confirm_item

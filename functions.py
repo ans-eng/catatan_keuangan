@@ -24,7 +24,10 @@ class Functions:
                 f.write(json.dumps(data).encode())
         if not os.path.exists(f"{self.baseDir}/{self.attrs.balanceFilename}"):
             with open(f"{self.baseDir}/{self.attrs.balanceFilename}", "wb") as f:
-                data = {"data":{"balance":0, "income":[], "outcome":[]}}
+                data = {"data":{
+                    "balance":0,
+                    "data":[]
+                }}
                 f.write(json.dumps(data).encode())
 
     def reset_ui(self, e):
@@ -81,8 +84,9 @@ class Functions:
 
     def enable_confirm_btn(self, e):
         itemName = self.ui.itemDisplay.content.controls[0].value
+        count = self.ui.itemDisplay.content.controls[1].value
         price = self.ui.itemDisplay.content.controls[2].value
-        if itemName != "" and price != "":
+        if itemName != "" and count != "" and price != "":
             self.ui.itemDisplay.actions.controls[1].disabled = False
             self.ui.itemDisplay.actions.controls[1].bgcolor = "#089b0f"
         else:
