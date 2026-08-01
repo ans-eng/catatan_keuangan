@@ -190,15 +190,14 @@ class Home:
                 ft.Button(
                     content="Kembalikan Saldo",
                     expand=True,
-                    data="1",
+                    data=1,
                     bgcolor=ft.Colors.BLUE_800,
                     color=ft.Colors.WHITE
                 ),
                 ft.Button(
                     content="Hapus Saja",
                     expand=True,
-                    data="0",
-                    col={"sm":12, "md":12, "lg":12},
+                    data=0,
                     bgcolor=ft.Colors.RED,
                     color=ft.Colors.WHITE
                 ),

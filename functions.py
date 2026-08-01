@@ -370,7 +370,7 @@ class Functions:
         self.ui.page.show_dialog(self.ui.deleteItem)
         self.ui.page.update()
 
-    def delete_item(self, e, action):
+    def delete_item(self, e):
         with open(f"{self.baseDir}/data/catatan.json", "rb") as f:
             data = json.loads(f.read())
         with open(f"{self.baseDir}/data/balance.json", "rb") as f:
@@ -383,7 +383,7 @@ class Functions:
             if date != dat["date"]:
                 continue
 
-            if action == 1:
+            if e.control.data == 1:
                 balance["data"]["balance"] += dat["items"][index]["price"]
             del balance["data"]["data"][i]["outcome"][index]
 

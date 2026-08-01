@@ -29,8 +29,8 @@ def main(page: ft.Page):
     ui_home.addIncome.on_click = functions.open_income_display
 
     ui_home.deleteItem.title.controls[1].on_click = functions.close_delete_display
-    ui_home.deleteItem.content.controls[0].on_click = lambda e: functions.delete_item(e, 1)
-    ui_home.deleteItem.content.controls[1].on_click = lambda e: functions.delete_item(e, 0)
+    ui_home.deleteItem.content.controls[0].on_click = functions.delete_item
+    ui_home.deleteItem.content.controls[1].on_click = functions.delete_item
 
     ui_home.menuBar.controls[0].controls[0].on_click = functions.open_income_list
     ui_home.menuBar.controls[0].controls[1].on_click = functions.open_outcome_list
