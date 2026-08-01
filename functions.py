@@ -178,8 +178,13 @@ class Functions:
             self.ui.shoppingList.controls.insert(0, self.itemsContainer)
 
         _balance = balance["data"]["balance"]
-        _income = balance["data"]["income"][-1] if len(balance["data"]["income"]) else 0
-        _outcome = balance["data"]["outcome"][-1] if len(balance["data"]["outcome"]) else 0
+        _income = 0
+        _outcome = 0
+        for dat in balance["data"]["data"]:
+            if dat["income"]:
+                _income = dat["income"][-1]
+            if dat["outcome"]:
+                _outcome = dat["outcome"][-1]
         self.ui.incomeBtn.content = f"Rp.{_income:,},00"
         self.ui.outcomeBtn.content = f"Rp.{_outcome:,},00"
         self.ui.currentBalance.value = f"Rp.{_balance:,},00"
@@ -199,7 +204,7 @@ class Functions:
             self.ui.page.show_dialog(self.ui.insufficientBalance)
         else:
             if self.attrs.itemStatus.lower() == "add":
-                for dat in data["data"]:
+                for i, dat in enumerate(data["data"]):
                     if dat["date"] == f"{datetime.now().strftime("%d/%m/%Y")}":
                         dat["items"].append({
                             "itemName":itemName,
@@ -216,16 +221,27 @@ class Functions:
                             "price":price
                         }]
                     })
+
+                for dat in balance["data"]["data"]:
+                    if dat["date"] == f"{datetime.now().strftime("%d/%m/%Y")}":
+                        dat["outcome"].append(price)
+                        break
+                else:
+                    balance["data"]["data"].append({
+                        "date":datetime.now().strftime("%d/%m/%Y"),
+                        "income":[],
+                        "outcome":[price]
+                    })
                 balance["data"]["balance"] -= price
             elif self.attrs.itemStatus.lower() == "edit":
-                for dat in data["data"]:
+                for i, dat in enumerate(data["data"]):
                     if self.attrs.itemEditDate == dat["date"]:
                         dat["items"][self.attrs.itemEditIndex]["itemName"] = itemName
                         dat["items"][self.attrs.itemEditIndex]["count"] = count
                         dat["items"][self.attrs.itemEditIndex]["price"] = price
+                        balance["data"]["data"][i]["outcome"][self.attrs.itemEditIndex] = price
                 balance["data"]["balance"] += (self.attrs.lastPrice - price)
 
-            balance["data"]["outcome"].append(price)
         
         with open(f"{self.baseDir}/data/catatan.json", "wb") as f:
             f.write(json.dumps(data).encode())
@@ -251,7 +267,18 @@ class Functions:
         try:
             income = int(self.ui.incomeDisplay.content.value)
             balance["data"]["balance"] += income
-            balance["data"]["income"].append(income)
+
+            for dat in balance["data"]["data"]:
+                if dat["date"] == f"{datetime.now().strftime("%d/%m/%Y")}":
+                    dat["income"].append(income)
+                    break
+            else:
+                balance["data"]["data"].append({
+                    "date":f"{datetime.now().strftime("%d/%m/%Y")}",
+                    "income":[income],
+                    "outcome":[]
+                })
+
             self.ui.incomeDisplay.content.value = ""
             self.ui.incomeDisplay.actions.bgcolor="#707070"
             self.ui.incomeDisplay.actions.disabled=True
@@ -316,7 +343,7 @@ class Functions:
         self.attrs.itemEditDate = e.control.parent.parent.data.split("_")[0]
         self.attrs.itemEditIndex = e.control.data
 
-        for dat in data["data"]:
+        for dat in (data["data"]):
             if self.attrs.itemEditDate == dat["date"]:
                 self.ui.itemDisplay.content.controls[0].value = dat["items"][self.attrs.itemEditIndex]["itemName"]
                 self.ui.itemDisplay.content.controls[1].value = dat["items"][self.attrs.itemEditIndex]["count"]
@@ -354,8 +381,7 @@ class Functions:
 
             if action == 1:
                 balance["data"]["balance"] += dat["items"][index]["price"]
-            else:
-                pass
+            del balance["data"]["data"][i]["outcome"][index]
 
             del dat["items"][index]
             if not dat["items"]:
@@ -409,19 +435,23 @@ class Functions:
         with open(f"{self.baseDir}/data/balance.json", "rb") as f:
             data = json.loads(f.read())
 
-        for income in data["data"]["income"]:
-            self.ui_income.listIncome.controls.append(
-                ft.Container(
-                    content=ft.Row(
-                        controls=[ft.Text(f"+Rp.{income:,},00", color="#009c0d", weight="bold")],
-                        alignment=ft.MainAxisAlignment.END,
-                        margin=13
+        for dat in data["data"]["data"]:
+            for income in dat["income"]:
+                self.ui_income.listIncome.controls.append(
+                    ft.Container(
+                        content=ft.Row(
+                            controls=[
+                                ft.Text(f"{dat['date']}", color="#000000"),
+                                ft.Text(f"+Rp.{income:,},00", color="#009c0d", weight="bold")
+                            ],
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            margin=13
+                        )
                     )
                 )
-            )
-            self.ui_income.listIncome.controls.append(
-                ft.Divider(height=1, color="#000000")
-            )
+                self.ui_income.listIncome.controls.append(
+                    ft.Divider(height=1, color="#000000")
+                )
         self.ui_income.page.update()
 
     async def open_outcome_list(self, e):
@@ -432,17 +462,21 @@ class Functions:
         with open(f"{self.baseDir}/data/balance.json", "rb") as f:
             data = json.loads(f.read())
 
-        for outcome in data["data"]["outcome"]:
-            self.ui_outcome.listOutcome.controls.append(
-                ft.Container(
-                    content=ft.Row(
-                        controls=[ft.Text(f"-Rp.{outcome:,},00", color="#ff0000", weight="bold")],
-                        alignment=ft.MainAxisAlignment.END,
-                        margin=13
+        for dat in data["data"]["data"]:
+            for outcome in dat["outcome"]:
+                self.ui_outcome.listOutcome.controls.append(
+                    ft.Container(
+                        content=ft.Row(
+                            controls=[
+                                ft.Text(f"{dat['date']}", color="#000000"),
+                                ft.Text(f"-Rp.{outcome:,},00", color="#ff0000", weight="bold")
+                            ],
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                            margin=13
+                        )
                     )
                 )
-            )
-            self.ui_outcome.listOutcome.controls.append(
-                ft.Divider(height=1, color="#000000")
-            )
+                self.ui_outcome.listOutcome.controls.append(
+                    ft.Divider(height=1, color="#000000")
+                )
         self.ui_outcome.page.update()
