@@ -37,7 +37,9 @@ class Functions:
         for (k, v), (k2, v2), (k3, v3) in zip(self.nodes.items(), self.btnEdits.items(), self.btnDeletes.items()):
             v.offset = ft.Offset(0, 0)
             v2.opacity = 0
+            v2.disabled = True
             v3.opacity = 0
+            v3.disabled = True
         self.attrs.btnClick = False
         self.ui.page.update()
 
@@ -104,6 +106,15 @@ class Functions:
         
         outcome = 0
 
+        self.ui.shoppingList.horizontal_alignment = ft.CrossAxisAlignment.STRETCH if not data["data"]\
+        else ft.CrossAxisAlignment.START
+        self.ui.shoppingList.alignment = ft.MainAxisAlignment.CENTER if not data["data"]\
+        else ft.MainAxisAlignment.START
+        if not data["data"]:
+            self.ui.shoppingList.controls.insert(
+                0, ft.Text("No Items", color="#949494", text_align="center", weight="bold"),
+            )
+
         for dat in data["data"]:
             self.itemsContainer = ft.Container()
             self.itemsColumn = ft.Column()
@@ -138,6 +149,7 @@ class Functions:
                     icon_color=ft.Colors.BLUE,
                     opacity=0,
                     right=35,
+                    disabled=True,
                     data=c,
                     animate_opacity=200,
                     on_click=self.edit_display
@@ -146,6 +158,7 @@ class Functions:
                     icon=ft.Icons.DELETE,
                     icon_color=ft.Colors.RED,
                     opacity=0,
+                    disabled=True,
                     right=5,
                     data=c,
                     animate_opacity=200,
@@ -338,7 +351,9 @@ class Functions:
         for (k, v), (k2, v2), (k3, v3) in zip(self.nodes.items(), self.btnEdits.items(), self.btnDeletes.items()):
             v.offset = ft.Offset(0, 0)
             v2.opacity = 0
+            v2.disabled = True
             v3.opacity = 0
+            v3.disabled = True
 
         with open(f"{self.baseDir}/data/catatan.json", "rb") as f:
             data = json.loads(f.read())
@@ -362,7 +377,9 @@ class Functions:
         for (k, v), (k2, v2), (k3, v3) in zip(self.nodes.items(), self.btnEdits.items(), self.btnDeletes.items()):
             v.offset = ft.Offset(0, 0)
             v2.opacity = 0
+            v2.disabled = True
             v3.opacity = 0
+            v3.disabled = True
             
         self.attrs.itemDeleteDate = e.control.parent.parent.data.split("_")[0]
         self.attrs.itemDeleteIndex = e.control.data
@@ -408,12 +425,16 @@ class Functions:
             if k != c and k2 != c and k3 != c:
                 v.offset = ft.Offset(0, 0)
                 v2.opacity = 0
+                v2.disabled = True
                 v3.opacity = 0
+                v3.disabled = True
                 continue
             offset_x = (self.nodes[c].offset.x or 0) + e.local_delta.x * 0.004
             self.nodes[c].offset = ft.Offset(offset_x, 0)
             self.btnEdits[c].opacity = 1
+            self.btnEdits[c].disabled = False
             self.btnDeletes[c].opacity = 1
+            self.btnDeletes[c].disabled = False
         self.ui.page.update()
 
     def lepas_jari(self, e: ft.DragEndEvent):
@@ -421,14 +442,32 @@ class Functions:
         if (self.nodes[c].offset.x or 0) < -0.2:
             self.nodes[c].offset = ft.Offset(-0.2, 0)
             self.btnEdits[c].opacity = 1
+            self.btnEdits[c].disabled = False
             self.btnDeletes[c].opacity = 1
+            self.btnDeletes[c].disabled = False
         else:
             self.nodes[c].offset = ft.Offset(0, 0)
             self.btnEdits[c].opacity = 0
+            self.btnEdits[c].disabled = True
             self.btnDeletes[c].opacity = 0
+            self.btnDeletes[c].disabled = True
         self.nodes[c].update()
         self.btnEdits[c].update()
         self.btnDeletes[c].update()
+
+
+    def atur_tinggi_panel(self, lebar: float, tinggi: float):
+        if lebar <= 588:
+            self.ui.balanceColumn.height = 220
+            self.ui.bodyStack.height = tinggi - 320
+        else:
+            self.ui.balanceColumn.height = tinggi if tinggi < 400 else 260
+            self.ui.bodyStack.height = tinggi
+    
+    def saat_ukuran_berubah(self, e: ft.PageResizeEvent):
+        self.atur_tinggi_panel(e.width, e.height)
+        self.ui.page.update()
+
 
     # Routing
     async def open_income_list(self, e):

@@ -14,6 +14,7 @@ def main(page: ft.Page):
 
     functions.make_files()
 
+    page.on_resize = functions.saat_ukuran_berubah
     ui_home.addBtn.on_click = functions.btn_add
     ui_home.addItems.on_click = functions.add_items
     ui_home.itemDisplay.title.controls[1].on_click = functions.close_display

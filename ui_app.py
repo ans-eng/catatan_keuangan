@@ -111,18 +111,28 @@ class Home:
         self.balanceCardColumn.alignment = ft.MainAxisAlignment.SPACE_BETWEEN
 
         self.incomeBtn.icon = ft.Icons.ADD
+        self.incomeBtn.col = {"xs":6, "sm":12, "lg":12}
         self.incomeBtn.expand = True
-        self.incomeBtn.content = "Rp. 20.000,00"
+        self.incomeBtn.content = "Rp. 0,00"
         self.incomeBtn.color = "#ffffff"
         self.incomeBtn.bgcolor = "#089b0f"
         self.incomeBtn.style = ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=5), mouse_cursor=ft.MouseCursor.CLICK, text_style=ft.TextStyle(overflow=ft.TextOverflow.ELLIPSIS, size=13), icon_size=10)
         self.outcomeBtn.icon = ft.Icons.REMOVE
+        self.outcomeBtn.col = {"xs":6, "sm":12, "lg":12}
         self.outcomeBtn.expand = True
-        self.outcomeBtn.content = "Rp. 150.000,00"
+        self.outcomeBtn.content = "Rp. 0,00"
         self.outcomeBtn.color = "#ffffff"
         self.outcomeBtn.bgcolor = "#ff0000"
         self.outcomeBtn.style = ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=5), mouse_cursor=ft.MouseCursor.CLICK, text_style=ft.TextStyle(overflow=ft.TextOverflow.ELLIPSIS, size=13), icon_size=10)
-        self.incomeOutcomeRow.controls = [self.incomeBtn, self.outcomeBtn]
+        self.incomeOutcomeRow.controls = [
+            ft.ResponsiveRow(
+                expand=True,
+                controls=[
+                    self.incomeBtn,
+                    self.outcomeBtn
+                ]
+            )
+        ]
         self.balanceCardColumn.controls = [self.balanceText, self.currentBalance, self.incomeOutcomeRow]
         self.balanceCard.content = self.balanceCardColumn
 
@@ -228,13 +238,27 @@ class Home:
         self.btnStack.controls = [self.addItems, self.addIncome, self.addBtn]
 
         self.bodyStack.expand = True
+        self.bodyStack.col = {"xs":12, "sm":6, "lg":6}
+        self.bodyStack.animate_size = ft.Animation(500, ft.AnimationCurve.ELASTIC_OUT)
+        self.bodyStack.height = self.page.height - 320
         self.bodyStack.controls = [self.shoppingList, self.btnStack]
 
+        self.balanceColumn.col = {"xs":12, "sm":6, "lg":6}
+        self.balanceColumn.animate_size = ft.Animation(500, ft.AnimationCurve.ELASTIC_OUT)
+        self.balanceColumn.height=220
         self.balanceColumn.controls = [self.balanceCard]
         self.balanceColumn.height = 230
         self.shoppingList.expand = True
         self.shoppingList.scroll = ft.ScrollMode.AUTO
-        self.bodyColumn.controls = [self.balanceColumn, self.bodyStack]
+        self.bodyColumn.controls = [
+            ft.ResponsiveRow(
+                expand=True,
+                controls=[
+                    self.balanceColumn,
+                    self.bodyStack
+                ]
+            )
+        ]
         self.body.content = self.bodyColumn
 
         self.widgets.expand = True
