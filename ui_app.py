@@ -349,7 +349,7 @@ class Statistik:
                     key="Bulan",
                 ),
                 ft.DropdownOption(
-                    key="Minggu",
+                    key="Hari",
                 ),
             ]
         )

@@ -525,15 +525,24 @@ class Functions:
         now = datetime.now()
         bulan = now.month
         hari = [datetime.strptime(balance["data"]["data"][-1]["date"], "%d/%m/%Y") - timedelta(days=i) for i in range(5, -1, -1)]
+
         dataKeuangan = {}
         for dat in balance["data"]["data"]:
             dataKeuangan[dat["date"]] = [sum(dat["income"]), sum(dat["outcome"])]
 
-        # LineChart
+        dataTransaksiBulan = defaultdict(lambda:[0, 0])
+        totalTransaksiTahun = [0, 0]
+        for tanggal, data in dataKeuangan.items():
+            date = datetime.strptime(tanggal, "%d/%m/%Y")
+            month = int(date.strftime("%m"))
+            dataTransaksiBulan[month][0] += data[0]
+            dataTransaksiBulan[month][1] += data[1]
+            totalTransaksiTahun[0] += data[0]
+            totalTransaksiTahun[1] += data[1]
 
         if self.ui_statistik.filterContain.content.value.lower() == "bulan":
-            totalPemasukan = sum([sum(i["income"]) for i in balance["data"]["data"]])
-            totalPengeluaran = sum([sum(i["outcome"]) for i in balance["data"]["data"]])
+            totalPemasukan = dataTransaksiBulan[bulan][0]
+            totalPengeluaran = dataTransaksiBulan[bulan][1]
             persentaseIncome = totalPemasukan / (totalPemasukan + totalPengeluaran) * 100
             persentaseOutcome = totalPengeluaran / (totalPemasukan + totalPengeluaran) * 100
 
@@ -542,18 +551,19 @@ class Functions:
             self.ui_statistik.totalPengeluaran.content.controls[1].value = f"Rp. {totalPengeluaran:,},00"
 
             # PieChart
-            self.ui_statistik.pieChart.sections[1].value = persentaseIncome
-            self.ui_statistik.pieChart.sections[1].title = f"{persentaseIncome:.2f}%"
-            self.ui_statistik.pieChart.sections[0].value = persentaseOutcome
-            self.ui_statistik.pieChart.sections[0].title = f"{persentaseOutcome:.2f}%"
+            self.ui_statistik.pieChart.sections[1].value = persentaseIncome if persentaseIncome > 0 else 0.0001
+            self.ui_statistik.pieChart.sections[1].title = f"{persentaseIncome:.2f}%" if persentaseIncome else ""
+            self.ui_statistik.pieChart.sections[0].value = persentaseOutcome if persentaseOutcome > 0 else 0.0001
+            self.ui_statistik.pieChart.sections[0].title = f"{persentaseOutcome:.2f}%" if persentaseOutcome > 0 else ""
 
             # Detail PieChart
-            self.ui_statistik.pieChartDetail.content.controls[0].value = "Pemasukan (Per Tahun)"
+            self.ui_statistik.pieChartDetail.content.controls[0].value = "Pemasukan (Per Bulan)"
             self.ui_statistik.pieChartDetail.content.controls[1].value = f"{persentaseIncome:.2f}%"
-            self.ui_statistik.pieChartDetail.content.controls[2].value = "Pengeluaran (Per Tahun)"
+            self.ui_statistik.pieChartDetail.content.controls[2].value = "Pengeluaran (Per Bulan)"
             self.ui_statistik.pieChartDetail.content.controls[3].value = f"{persentaseOutcome:.2f}%"
 
             # LineChart
+            self.ui_statistik.lineChartContain.content.controls[0].controls[0].value = "Total Pemasukan & Pengeluaran (Per Bulan)"
             self.ui_statistik.lineChartContain.content.controls[1].bottom_axis = fch.ChartAxis(
                 labels=[
                     fch.ChartAxisLabel(
@@ -570,23 +580,10 @@ class Functions:
             )
             self.ui_statistik.lineChartContain.content.controls[1].min_y = 0
             self.ui_statistik.lineChartContain.content.controls[1].max_y = 100
-            self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points = [fch.LineChartDataPoint(i, 1) for i in range(bulan)]
-            self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points = [fch.LineChartDataPoint(i, 1) for i in range(bulan)]
+            self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points = [fch.LineChartDataPoint(i, 0) for i in range(bulan)]
+            self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points = [fch.LineChartDataPoint(i, 0) for i in range(bulan)]
 
-            dataTransaksiBulan = defaultdict(lambda:[0, 0])
-            totalTransaksiTahun = [0, 0]
-            
-            for tanggal, data in dataKeuangan.items():
-                date = datetime.strptime(tanggal, "%d/%m/%Y")
-                month = date.strftime("%m/%Y")
-                dataTransaksiBulan[month][0] += data[0]
-                dataTransaksiBulan[month][1] += data[1]
-                totalTransaksiTahun[0] += data[0]
-                totalTransaksiTahun[1] += data[1]
-
-            for tanggal, data in dataTransaksiBulan.items():
-                date = datetime.strptime(tanggal, "%m/%Y")
-                month = date.strftime("%m")
+            for month, data in dataTransaksiBulan.items():
                 self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].x = int(month)-1
                 self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].y = data[0] / totalTransaksiTahun[0] * 100
                 self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].tooltip = f"Rp. {data[0] / totalTransaksiTahun[0] * 100:.1f}%"
@@ -595,34 +592,31 @@ class Functions:
                 self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].y = data[1] / totalTransaksiTahun[1] * 100
                 self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].tooltip = f"Rp. {data[1] / totalTransaksiTahun[1] * 100:.1f}%"
         else:
-            bulan_sekarang = now.strftime("%m/%Y")
-            dataTransaksiBulan = defaultdict(lambda:[0, 0])
-            for tanggal, data in dataKeuangan.items():
-                date = datetime.strptime(tanggal, "%d/%m/%Y")
-                month = date.strftime("%m/%Y")
-                dataTransaksiBulan[month][0] += data[0]
-                dataTransaksiBulan[month][1] += data[1]
-
-            persentaseIncome = dataTransaksiBulan[bulan_sekarang][0] / (sum(dataTransaksiBulan[bulan_sekarang])) * 100
-            persentaseOutcome = dataTransaksiBulan[bulan_sekarang][1] / (sum(dataTransaksiBulan[bulan_sekarang])) * 100
+            date = now.strftime("%d/%m/%Y")
+            if date in dataKeuangan:
+                income = dataKeuangan[date][0] if dataKeuangan[date] else 0
+                outcome = dataKeuangan[date][1] if dataKeuangan[date] else 0
+                persentaseIncome = dataKeuangan[date][0] / (sum(dataKeuangan[date])) * 100 if dataKeuangan[date][0] else 0
+                persentaseOutcome = dataKeuangan[date][1] / (sum(dataKeuangan[date])) * 100 if dataKeuangan[date][1] else 0
 
             # Total Pemasukan
-            self.ui_statistik.totalPemasukan.content.controls[1].value = f"Rp. {dataTransaksiBulan[bulan_sekarang][0]:,},00"
-            self.ui_statistik.totalPengeluaran.content.controls[1].value = f"Rp. {dataTransaksiBulan[bulan_sekarang][1]:,},00"
+            self.ui_statistik.totalPemasukan.content.controls[1].value = f"Rp. {income:,},00"
+            self.ui_statistik.totalPengeluaran.content.controls[1].value = f"Rp. {outcome:,},00"
 
             # PieChart
-            self.ui_statistik.pieChart.sections[1].value = persentaseIncome
-            self.ui_statistik.pieChart.sections[1].title = f"{persentaseIncome:.2f}%"
-            self.ui_statistik.pieChart.sections[0].value = persentaseOutcome
-            self.ui_statistik.pieChart.sections[0].title = f"{persentaseOutcome:.2f}%"
+            self.ui_statistik.pieChart.sections[1].value = persentaseIncome if persentaseIncome > 0 else 0.0001
+            self.ui_statistik.pieChart.sections[1].title = f"{persentaseIncome:.2f}%" if persentaseIncome > 0 else ""
+            self.ui_statistik.pieChart.sections[0].value = persentaseOutcome if persentaseOutcome > 0 else 0.0001
+            self.ui_statistik.pieChart.sections[0].title = f"{persentaseOutcome:.2f}%" if persentaseOutcome > 0 else ""
 
             # Detail PieChart
-            self.ui_statistik.pieChartDetail.content.controls[0].value = "Pemasukan (Per Bulan)"
+            self.ui_statistik.pieChartDetail.content.controls[0].value = "Pemasukan (Per Hari)"
             self.ui_statistik.pieChartDetail.content.controls[1].value = f"{persentaseIncome:.2f}%"
-            self.ui_statistik.pieChartDetail.content.controls[2].value = "Pengeluaran (Per Bulan)"
+            self.ui_statistik.pieChartDetail.content.controls[2].value = "Pengeluaran (Per Hari)"
             self.ui_statistik.pieChartDetail.content.controls[3].value = f"{persentaseOutcome:.2f}%"
 
             # LineChart
+            self.ui_statistik.lineChartContain.content.controls[0].controls[0].value = "Total Pemasukan & Pengeluaran (Per Hari)"
             self.ui_statistik.lineChartContain.content.controls[1].bottom_axis = fch.ChartAxis(
                 labels=[
                     fch.ChartAxisLabel(
@@ -639,18 +633,21 @@ class Functions:
             )
             self.ui_statistik.lineChartContain.content.controls[1].min_y = 0
             self.ui_statistik.lineChartContain.content.controls[1].max_y = 100
-            self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points = [fch.LineChartDataPoint(i, 1) for i in range(len(hari))]
-            self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points = [fch.LineChartDataPoint(i, 1) for i in range(len(hari))]
+            self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points = [fch.LineChartDataPoint(i, 0) for i in range(len(hari))]
+            self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points = [fch.LineChartDataPoint(i, 0) for i in range(len(hari))]
 
+            dataIncomeMingguan = [dataKeuangan[h.strftime("%d/%m/%Y")][0] for h in hari]
+            dataOutcomeMingguan = [dataKeuangan[h.strftime("%d/%m/%Y")][1] for h in hari]
             for i, h in enumerate(hari):
                 date = h.strftime("%d/%m/%Y")
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[i].x = i
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[i].y = dataKeuangan[date][0] / sum(dataKeuangan[date]) * 100 if dataKeuangan[date] else 1
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[i].tooltip = f"Rp. {dataKeuangan[date][0] / sum(dataKeuangan[date]) * 100:.1f}%"
+                if date in dataKeuangan:
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[i].x = i
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[i].y = dataKeuangan[date][0] / sum(dataIncomeMingguan) * 100 if dataKeuangan[date][0] else 0
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[i].tooltip = f"{dataKeuangan[date][0] / sum(dataIncomeMingguan) * 100 if dataKeuangan[date][0] else 0:.1f}%"
 
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[i].x = i
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[i].y = dataKeuangan[date][1] / sum(dataKeuangan[date]) * 100 if dataKeuangan[date] else 1
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[i].tooltip = f"Rp. {dataKeuangan[date][1] / sum(dataKeuangan[date]) * 100:.1f}%"
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[i].x = i
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[i].y = dataKeuangan[date][1] / sum(dataOutcomeMingguan) * 100 if dataKeuangan[date][1] else 0
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[i].tooltip = f"{dataKeuangan[date][1] / sum(dataOutcomeMingguan) * 100 if dataKeuangan[date][1] else 0:.1f}%"
             
         self.ui_statistik.page.update()
 
