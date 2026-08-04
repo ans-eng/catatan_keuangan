@@ -1,5 +1,5 @@
 import flet as ft
-from ui_app import Home, Incomes, Outcomes
+from ui_app import Home, Incomes, Outcomes, Statistik
 from functions import Functions
 
 
@@ -10,7 +10,8 @@ def main(page: ft.Page):
     ui_home = Home(page)
     ui_income = Incomes(page)
     ui_outcome = Outcomes(page)
-    functions = Functions(ui_home, ui_income, ui_outcome)
+    ui_statistik = Statistik(page)
+    functions = Functions(ui_home, ui_income, ui_outcome, ui_statistik)
 
     functions.make_files()
 
@@ -35,8 +36,13 @@ def main(page: ft.Page):
 
     ui_home.menuBar.controls[0].controls[0].on_click = functions.open_income_list
     ui_home.menuBar.controls[0].controls[1].on_click = functions.open_outcome_list
+    ui_home.menuBar.controls[0].controls[2].on_click = functions.open_statistik
+    
     ui_home.incomeBtn.on_click = functions.open_income_list
     ui_home.outcomeBtn.on_click = functions.open_outcome_list
+
+    ui_statistik.filterContain.content.on_select = functions.on_select_statistic
+    ui_statistik.pieChart.on_event = functions.on_chart_event
 
     functions.show_list_items()
 
@@ -73,6 +79,16 @@ def main(page: ft.Page):
                     controls=[
                         ui_outcome.widgets
                     ],
+                )
+            )
+        if page.route == "/statistik":
+            page.views.append(
+                ft.View(
+                    route="/statistik",
+                    padding=0,
+                    controls=[
+                        ui_statistik.widgets
+                    ]
                 )
             )
         page.update()
