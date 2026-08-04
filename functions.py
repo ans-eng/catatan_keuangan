@@ -524,7 +524,8 @@ class Functions:
         }
         now = datetime.now()
         bulan = now.month
-        hari = [datetime.strptime(balance["data"]["data"][-1]["date"], "%d/%m/%Y") - timedelta(days=i) for i in range(5, -1, -1)]
+        jumlahHari = min(len(balance["data"]["data"])-1, 11)
+        hari = [datetime.strptime(balance["data"]["data"][-1]["date"], "%d/%m/%Y") - timedelta(days=i) for i in range(jumlahHari, -1, -1)]
 
         dataKeuangan = {}
         for dat in balance["data"]["data"]:
@@ -543,8 +544,9 @@ class Functions:
         if self.ui_statistik.filterContain.content.value.lower() == "bulan":
             totalPemasukan = dataTransaksiBulan[bulan][0]
             totalPengeluaran = dataTransaksiBulan[bulan][1]
-            persentaseIncome = totalPemasukan / (totalPemasukan + totalPengeluaran) * 100
-            persentaseOutcome = totalPengeluaran / (totalPemasukan + totalPengeluaran) * 100
+            totalKeseluruhan = totalPemasukan + totalPengeluaran
+            persentaseIncome = totalPemasukan / totalKeseluruhan * 100 if totalKeseluruhan > 0 else 0
+            persentaseOutcome = totalPengeluaran / totalKeseluruhan * 100 if totalKeseluruhan > 0 else 0
 
             # Total Pemasukan
             self.ui_statistik.totalPemasukan.content.controls[1].value = f"Rp. {totalPemasukan:,},00"
@@ -584,15 +586,20 @@ class Functions:
             self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points = [fch.LineChartDataPoint(i, 0) for i in range(bulan)]
 
             for month, data in dataTransaksiBulan.items():
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].x = int(month)-1
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].y = data[0] / totalTransaksiTahun[0] * 100
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].tooltip = f"Rp. {data[0] / totalTransaksiTahun[0] * 100:.1f}%"
+                if sum(data) > 0:
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].x = int(month)-1
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].y = data[0] / totalTransaksiTahun[0] * 100
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points[int(month)-1].tooltip = f"Rp. {data[0] / totalTransaksiTahun[0] * 100:.1f}%"
 
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].x = int(month)-1
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].y = data[1] / totalTransaksiTahun[1] * 100
-                self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].tooltip = f"Rp. {data[1] / totalTransaksiTahun[1] * 100:.1f}%"
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].x = int(month)-1
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].y = data[1] / totalTransaksiTahun[1] * 100
+                    self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points[int(month)-1].tooltip = f"Rp. {data[1] / totalTransaksiTahun[1] * 100:.1f}%"
         else:
             date = now.strftime("%d/%m/%Y")
+            income = 0
+            outcome = 0
+            persentaseIncome = 0
+            persentaseOutcome = 0
             if date in dataKeuangan:
                 income = dataKeuangan[date][0] if dataKeuangan[date] else 0
                 outcome = dataKeuangan[date][1] if dataKeuangan[date] else 0
@@ -623,12 +630,12 @@ class Functions:
                         value=i,
                         label=ft.Container(
                             content=ft.Text(
-                                value=f"{h.strftime('%a')}",
+                                value=f"{hari[i].strftime('%a')}",
                                 size=10,
                                 color=ft.Colors.with_opacity(0.5, ft.Colors.ON_SURFACE),
                             ),
                         ),
-                    ) for i, h in enumerate(hari)
+                    ) for i in range(0, len(hari), 2)
                 ]
             )
             self.ui_statistik.lineChartContain.content.controls[1].min_y = 0
@@ -636,8 +643,8 @@ class Functions:
             self.ui_statistik.lineChartContain.content.controls[1].data_series[0].points = [fch.LineChartDataPoint(i, 0) for i in range(len(hari))]
             self.ui_statistik.lineChartContain.content.controls[1].data_series[1].points = [fch.LineChartDataPoint(i, 0) for i in range(len(hari))]
 
-            dataIncomeMingguan = [dataKeuangan[h.strftime("%d/%m/%Y")][0] for h in hari]
-            dataOutcomeMingguan = [dataKeuangan[h.strftime("%d/%m/%Y")][1] for h in hari]
+            dataIncomeMingguan = [dataKeuangan[h.strftime("%d/%m/%Y")][0] for h in hari if h.strftime("%d/%m/%Y") in dataKeuangan]
+            dataOutcomeMingguan = [dataKeuangan[h.strftime("%d/%m/%Y")][1] for h in hari if h.strftime("%d/%m/%Y") in dataKeuangan]
             for i, h in enumerate(hari):
                 date = h.strftime("%d/%m/%Y")
                 if date in dataKeuangan:
