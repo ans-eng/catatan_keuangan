@@ -4,5 +4,5 @@ Repository ini menyimpan hasil mini project aplikasi mobile saya yakni aplikasi 
 Berikut adalah tampilan hasil dari aplikasinya:
 
 
-![Screenshot](images/img1.png)
-![Screenshot](images/img2.png)
+<img src="images/img1.png" width="500"></img>
+<img src="images/img2.png" width="500"></img>
