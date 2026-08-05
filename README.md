@@ -10,7 +10,7 @@ Repository ini menyimpan hasil mini project aplikasi mobile saya yakni aplikasi 
 
 ## Tampilan
 Berikut adalah tampilan hasil dari aplikasinya:
-<br>
+<br><br>
 <img src="images/img1.png" width="200"></img>
 <img src="images/img2.png" width="200"></img>
 <img src="images/img3.png" width="200"></img>
