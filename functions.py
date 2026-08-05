@@ -607,8 +607,8 @@ class Functions:
                 persentaseOutcome = dataKeuangan[date][1] / (sum(dataKeuangan[date])) * 100 if dataKeuangan[date][1] else 0
 
             # Total Pemasukan
-            self.ui_statistik.totalPemasukan.content.controls[1].value = f"Rp. {income:,},00"
-            self.ui_statistik.totalPengeluaran.content.controls[1].value = f"Rp. {outcome:,},00"
+            self.ui_statistik.totalPemasukan.content.controls[1].value = f"{income:,},00"
+            self.ui_statistik.totalPengeluaran.content.controls[1].value = f"{outcome:,},00"
 
             # PieChart
             self.ui_statistik.pieChart.sections[1].value = persentaseIncome if persentaseIncome > 0 else 0.0001
