@@ -1,5 +1,12 @@
 # Catatan-Keuangan
-Repository ini menyimpan hasil mini project aplikasi mobile saya yakni aplikasi "Catatan Keuangan".
+Repository ini menyimpan hasil mini project aplikasi mobile saya yakni aplikasi "Catatan Keuangan". Aplikasi ini menyediakan fitur utama yakni menambahkan saldo dan item sehingga sistem langsung mencatat jumlah saldo dan item apa saja yang ditambahkan, jumlah saldo akan menyesuaikan berdasarkan jumlah dan nilai item tersebut.
+
+## Fitur:
+- Menambahkan Item
+- Menambahkan Nominal Saldo
+- Mengedit Item
+- Menghapus Item
+- Analisa Statistik (Bulan/Hari)
 
 Berikut adalah tampilan hasil dari aplikasinya:
 
